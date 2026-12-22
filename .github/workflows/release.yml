@@ -9,7 +9,7 @@ permissions:
 jobs:
   # ① 前端静态导出（一次），产物给交叉编译各平台复用
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +29,7 @@ jobs:
   # ② 五平台交叉编译（内嵌前端）+ 打 zip
   binaries:
     needs: frontend
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     strategy:
       matrix:
         include:
@@ -79,7 +79,7 @@ jobs:
   # ③ 汇总所有 zip → 创建 GitHub Release
   release:
     needs: binaries
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -100,7 +100,7 @@ jobs:
   #    镜像里只装工具 + 放二进制；arm64 仅需模拟 apt 层，构建快很多）
   docker:
     needs: binaries
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4 # 取 Dockerfile 与 skills/
       - uses: actions/download-artifact@v4
